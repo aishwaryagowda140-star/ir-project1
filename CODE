@@ -1,0 +1,58 @@
+# Install required library (run once in Colab)
+!pip install scikit-learn
+
+# Import libraries
+import numpy as np
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Sample Documents (No database)
+documents = [
+    "Information retrieval is the process of finding relevant documents",
+    "Machine learning improves search systems",
+    "Natural language processing helps in text analysis",
+    "Cosine similarity is used to measure similarity between vectors",
+    "Search engines use ranking algorithms",
+    "Data mining and information retrieval are closely related",
+    "Deep learning improves natural language understanding",
+    "Ranking is important in information retrieval systems",
+    "Text mining extracts useful information from data",
+    "Search optimization improves result relevance"
+]
+
+# Function: Cosine Similarity Search
+def cosine_similarity_search(query, documents, top_k=5):
+    vectorizer = TfidfVectorizer(stop_words='english')
+    tfidf_matrix = vectorizer.fit_transform(documents)
+    query_vector = vectorizer.transform([query])
+    similarity_scores = cosine_similarity(query_vector, tfidf_matrix)[0]
+    ranked_indices = np.argsort(similarity_scores)[::-1]
+    
+    results = []
+    for i in ranked_indices:
+        results.append((documents[i], similarity_scores[i]))
+    
+    df = pd.DataFrame(results, columns=["Document", "Score"])
+    
+    print("\nQuery:", query)
+    print("\nTop", top_k, "Results:\n")
+    
+    for i in range(top_k):
+        print(f"Rank {i+1}")
+        print(f"Score: {df.iloc[i]['Score']:.4f}")
+        print(f"Document: {df.iloc[i]['Document']}")
+        print("-" * 60)
+    
+    return df
+
+# Initial Test
+cosine_similarity_search("information retrieval and ranking", documents)
+
+# User Input Loop
+while True:
+    q = input("\nEnter your query (or type 'exit'): ")
+    if q.lower() == 'exit':
+        print("Exiting...")
+        break
+    cosine_similarity_search(q, documents)
